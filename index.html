@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca da Leticia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Biblioteca da Leticia</h1>
+
+    <form id="form-livro" hidden>
+      <label class="botao-foto">📷 Tirar foto da capa
+        <input type="file" id="foto-capa" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="botao-foto">📷 Tirar foto da sinopse
+        <input type="file" id="foto-sinopse" accept="image/*" capture="environment" hidden>
+      </label>
+      <p id="mensagem"></p>
+      <input id="titulo" placeholder="Título do livro" required>
+      <textarea id="sinopse" rows="6" placeholder="A sinopse aparece aqui"></textarea>
+      <p>Sua nota:</p>
+      <div id="estrelas-form" class="estrelas"></div>
+      <button type="submit">Salvar livro</button>
+    </form>
+
+    <div id="estante"></div>
+    <section id="detalhe" hidden></section>
+  </main>
+
+  <button id="btn-adicionar" class="flutuante" aria-label="Adicionar livro">+</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
