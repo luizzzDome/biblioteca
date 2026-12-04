@@ -1,10 +1,10 @@
-// Mostra qualquer erro na tela (ajuda a achar problemas no celular).
-// Quando tudo estiver funcionando, pode apagar este bloco.
-window.addEventListener("error", function (evento) {
-  alert("Erro no site: " + evento.message + " (linha " + evento.lineno + ")");
-});
-
 const CONFIANCA_MINIMA = 72;
+
+const SIGLAS_VALIDAS = [
+  "EUA", "ONU", "DNA", "FBI", "CIA", "PIB", "USP", "OMS", "OVNI",
+  "UE", "TV", "RJ", "SP", "DF", "NÃO", "SIM", "ELE", "ELA", "TUDO", "NADA"
+];
+const LETRAS_SOZINHAS_VALIDAS = ["a", "e", "o", "à", "é", "ó"];
 
 function lerArmazenado(chave, padrao) {
   try {
@@ -16,6 +16,8 @@ function lerArmazenado(chave, padrao) {
 
 const botaoEstante = document.getElementById("btn-estante");
 const botaoCancelar = document.getElementById("btn-cancelar");
+const botaoSalvarForm = document.getElementById("btn-salvar-form");
+const tituloForm = document.getElementById("titulo-form");
 const botaoMes = document.getElementById("btn-mes");
 const campoMes = document.getElementById("livros-mes");
 const parabens = document.getElementById("parabens");
@@ -44,6 +46,7 @@ let livros = lerArmazenado("livros", []);
 let leituraMes = lerArmazenado("leituraMes", {});
 let notaNova = 0;
 let capaNova = "";
+let editando = -1;
 let ultimaLargura = 0;
 
 /* ---------- Botão + (ligado primeiro, antes de tudo) ---------- */
@@ -53,9 +56,24 @@ function abrirForm() {
   document.body.classList.add("sem-rolagem");
 }
 
+function limparForm() {
+  form.reset();
+  editando = -1;
+  notaNova = 0;
+  capaNova = "";
+  previaCapa.hidden = true;
+  previaCapa.removeAttribute("src");
+  aviso.hidden = true;
+  mensagem.textContent = "";
+  tituloForm.textContent = "Novo livro";
+  botaoSalvarForm.textContent = "Salvar livro";
+  atualizarEstrelasForm();
+}
+
 function fecharForm() {
   modalForm.hidden = true;
   document.body.classList.remove("sem-rolagem");
+  limparForm();
 }
 
 document.getElementById("btn-adicionar").addEventListener("click", abrirForm);
@@ -81,10 +99,10 @@ function textoSimples(texto) {
     .trim();
 }
 
-function jaExiste(titulo) {
+function jaExiste(titulo, ignorar) {
   const alvo = textoSimples(titulo);
-  return livros.some(function (livro) {
-    return textoSimples(livro.titulo) === alvo;
+  return livros.some(function (livro, indice) {
+    return indice !== ignorar && textoSimples(livro.titulo) === alvo;
   });
 }
 
@@ -334,6 +352,46 @@ function prepararImagem(arquivo) {
   });
 }
 
+function miolo(palavra) {
+  return palavra.replace(/^[^A-Za-zÀ-ÿ0-9]+|[^A-Za-zÀ-ÿ0-9]+$/g, "");
+}
+
+function temMinuscula(palavra) {
+  return /[a-zà-ÿ]/.test(palavra);
+}
+
+function removerRuidos(texto) {
+  const palavras = texto.split(" ");
+  return palavras
+    .filter(function (palavra, i) {
+      const nucleo = miolo(palavra);
+
+      // só símbolos
+      if (!nucleo) return false;
+
+      // letra sozinha que não existe em português
+      if (
+        nucleo.length === 1 &&
+        /[A-Za-zÀ-ÿ]/.test(nucleo) &&
+        !LETRAS_SOZINHAS_VALIDAS.includes(nucleo.toLowerCase())
+      ) {
+        return false;
+      }
+
+      // palavra curta em maiúsculas no meio de texto normal
+      const ehMaiuscula =
+        nucleo.length >= 2 && nucleo.length <= 4 && /^[A-ZÀ-Ý]+$/.test(nucleo);
+      if (ehMaiuscula && !SIGLAS_VALIDAS.includes(nucleo)) {
+        const antes = i > 0 ? palavras[i - 1] : "";
+        const depois = i < palavras.length - 1 ? palavras[i + 1] : "";
+        if (temMinuscula(antes) && temMinuscula(depois)) return false;
+      }
+
+      return true;
+    })
+    .join(" ");
+}
+
 function limparTexto(texto) {
   const linhas = texto
     .split("\n")
@@ -354,10 +412,12 @@ function limparTexto(texto) {
     }
   });
 
-  return resultado
+  const limpo = resultado
     .replace(/\s+/g, " ")
     .replace(/\s+([,.;:!?])/g, "$1")
     .trim();
+
+  return removerRuidos(limpo).replace(/\s+([,.;:!?])/g, "$1");
 }
 
 function limparResultado(dados) {
@@ -508,6 +568,28 @@ campoBusca.addEventListener("input", function () {
 
 /* ---------- Ficha do livro ---------- */
 
+function abrirEdicao(indice) {
+  const livro = livros[indice];
+  fecharDetalhe();
+
+  editando = indice;
+  tituloForm.textContent = "Editar livro";
+  botaoSalvarForm.textContent = "Salvar alterações";
+  campoTitulo.value = livro.titulo;
+  campoSinopse.value = livro.sinopse || "";
+  campoDescricao.value = livro.descricao || "";
+  campoPaginas.value = livro.paginas || "";
+  campoPaginasLidas.value = livro.paginasLidas || "";
+  notaNova = livro.estrelas || 0;
+  capaNova = livro.capa || "";
+  if (capaNova) {
+    previaCapa.src = capaNova;
+    previaCapa.hidden = false;
+  }
+  atualizarEstrelasForm();
+  abrirForm();
+}
+
 function mostrarDetalhe(indice) {
   const livro = livros[indice];
   const abrindo = detalhe.hidden;
@@ -588,13 +670,21 @@ function mostrarDetalhe(indice) {
   const fechar = document.createElement("button");
   fechar.type = "button";
   fechar.className = "fechar";
-  fechar.textContent = "Voltar à estante";
+  fechar.textContent = "Voltar";
   fechar.addEventListener("click", fecharDetalhe);
+
+  const editar = document.createElement("button");
+  editar.type = "button";
+  editar.className = "fechar";
+  editar.textContent = "Editar";
+  editar.addEventListener("click", function () {
+    abrirEdicao(indice);
+  });
 
   const remover = document.createElement("button");
   remover.type = "button";
   remover.className = "remover";
-  remover.textContent = "Remover livro";
+  remover.textContent = "Remover";
   remover.addEventListener("click", function () {
     if (!confirm("Remover este livro?")) return;
     livros.splice(indice, 1);
@@ -602,7 +692,7 @@ function mostrarDetalhe(indice) {
     fecharDetalhe();
   });
 
-  acoes.append(fechar, remover);
+  acoes.append(fechar, editar, remover);
   ficha.append(acoes);
   detalhe.append(ficha);
 }
@@ -617,19 +707,19 @@ detalhe.addEventListener("click", function (evento) {
   if (evento.target === detalhe) fecharDetalhe();
 });
 
-/* ---------- Formulário de novo livro ---------- */
+/* ---------- Formulário de livro (novo e edição) ---------- */
 
 botaoCancelar.addEventListener("click", fecharForm);
 
 campoTitulo.addEventListener("input", function () {
-  aviso.hidden = !(campoTitulo.value.trim() && jaExiste(campoTitulo.value));
+  aviso.hidden = !(campoTitulo.value.trim() && jaExiste(campoTitulo.value, editando));
 });
 
 form.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const titulo = campoTitulo.value.trim().replace(/\s+/g, " ");
 
-  if (jaExiste(titulo)) {
+  if (jaExiste(titulo, editando)) {
     aviso.hidden = false;
     campoTitulo.focus();
     return;
@@ -640,7 +730,7 @@ form.addEventListener("submit", function (evento) {
   if (!paginas) paginasLidas = 0;
   paginasLidas = Math.min(paginasLidas, paginas);
 
-  livros.unshift({
+  const dados = {
     titulo: titulo,
     capa: capaNova,
     sinopse: campoSinopse.value,
@@ -648,20 +738,28 @@ form.addEventListener("submit", function (evento) {
     paginas: paginas,
     paginasLidas: paginasLidas,
     estrelas: notaNova
-  });
+  };
 
+  if (editando >= 0) {
+    const indice = editando;
+    const anterior = livros[indice];
+    livros[indice] = dados;
+    if (!salvar()) {
+      livros[indice] = anterior;
+      return;
+    }
+    fecharForm();
+    mostrarLivros();
+    mostrarDetalhe(indice);
+    return;
+  }
+
+  livros.unshift(dados);
   if (!salvar()) {
     livros.shift();
     return;
   }
 
-  form.reset();
-  notaNova = 0;
-  capaNova = "";
-  previaCapa.hidden = true;
-  aviso.hidden = true;
-  mensagem.textContent = "";
-  atualizarEstrelasForm();
   fecharForm();
   campoBusca.value = "";
   mostrarEstante(true);
