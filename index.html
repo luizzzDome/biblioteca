@@ -9,23 +9,30 @@
 <body>
   <main>
     <h1>Biblioteca da Leticia</h1>
+    <button id="btn-estante" class="botao-estante">📚 Ver estante</button>
 
     <form id="form-livro" hidden>
-      <label class="botao-foto">📷 Tirar foto da capa
+      <label class="botao-foto">📷 Foto da capa
         <input type="file" id="foto-capa" accept="image/*" capture="environment" hidden>
       </label>
-      <label class="botao-foto">📷 Tirar foto da sinopse
+      <img id="previa-capa" class="previa" alt="Prévia da capa" hidden>
+
+      <input id="titulo" placeholder="Digite o título do livro" required>
+
+      <label class="botao-foto">📷 Foto da sinopse
         <input type="file" id="foto-sinopse" accept="image/*" capture="environment" hidden>
       </label>
       <p id="mensagem"></p>
-      <input id="titulo" placeholder="Título do livro" required>
       <textarea id="sinopse" rows="6" placeholder="A sinopse aparece aqui"></textarea>
+
+      <textarea id="descricao" rows="3" placeholder="Minha descrição do livro"></textarea>
+
       <p>Sua nota:</p>
       <div id="estrelas-form" class="estrelas"></div>
       <button type="submit">Salvar livro</button>
     </form>
 
-    <div id="estante"></div>
+    <div id="estante" hidden></div>
     <section id="detalhe" hidden></section>
   </main>
 
