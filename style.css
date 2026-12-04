@@ -285,6 +285,12 @@ textarea {
   white-space: pre-wrap;
 }
 
+.ficha .autor {
+  margin: 2px 0 0;
+  color: #7a6554;
+  font-size: 0.95rem;
+}
+
 .ficha .progresso-texto {
   margin-top: 4px;
 }

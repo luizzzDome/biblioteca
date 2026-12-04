@@ -36,6 +36,7 @@ const fotoSinopse = document.getElementById("foto-sinopse");
 const mensagem = document.getElementById("mensagem");
 const aviso = document.getElementById("aviso");
 const campoTitulo = document.getElementById("titulo");
+const campoAutor = document.getElementById("autor");
 const campoSinopse = document.getElementById("sinopse");
 const campoDescricao = document.getElementById("descricao");
 const campoPaginas = document.getElementById("paginas");
@@ -522,7 +523,7 @@ function mostrarLivros() {
 
   const visiveis = [];
   livros.forEach(function (livro, indice) {
-    if (!termo || textoSimples(livro.titulo).includes(termo)) {
+    if (!termo || textoSimples(livro.titulo + " " + (livro.autor || "")).includes(termo)) {
       visiveis.push({ livro: livro, indice: indice });
     }
   });
@@ -576,6 +577,7 @@ function abrirEdicao(indice) {
   tituloForm.textContent = "Editar livro";
   botaoSalvarForm.textContent = "Salvar alterações";
   campoTitulo.value = livro.titulo;
+  campoAutor.value = livro.autor || "";
   campoSinopse.value = livro.sinopse || "";
   campoDescricao.value = livro.descricao || "";
   campoPaginas.value = livro.paginas || "";
@@ -630,7 +632,14 @@ function mostrarDetalhe(indice) {
     mostrarDetalhe(indice);
   });
 
-  info.append(titulo, estrelas);
+  info.append(titulo);
+  if (livro.autor) {
+    const autor = document.createElement("p");
+    autor.className = "autor";
+    autor.textContent = "por " + livro.autor;
+    info.append(autor);
+  }
+  info.append(estrelas);
   topo.append(capa, info);
   ficha.append(topo);
 
@@ -732,6 +741,7 @@ form.addEventListener("submit", function (evento) {
 
   const dados = {
     titulo: titulo,
+    autor: campoAutor.value.trim(),
     capa: capaNova,
     sinopse: campoSinopse.value,
     descricao: campoDescricao.value,
