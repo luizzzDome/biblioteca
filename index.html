@@ -3,38 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8b5a3c">
   <title>Biblioteca da Leticia</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Biblioteca da Leticia</h1>
-    <button id="btn-estante" class="botao-estante">📚 Ver estante</button>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>📚 Biblioteca da Leticia</h1>
+      <p id="resumo">0 livros</p>
+    </div>
+  </header>
 
-    <form id="form-livro" hidden>
+  <main>
+    <section class="cartao">
+      <h2 id="titulo-mes">Leituras do mês</h2>
+      <div class="linha">
+        <input type="number" id="livros-mes" min="0" max="999" inputmode="numeric" placeholder="Quantos livros você leu neste mês?" aria-label="Quantos livros você leu neste mês">
+        <button type="button" id="btn-mes">Registrar</button>
+      </div>
+      <p id="parabens" class="parabens" hidden></p>
+    </section>
+
+    <section id="lendo" class="cartao" hidden>
+      <h2>📖 Lendo agora</h2>
+      <div id="lista-lendo"></div>
+    </section>
+
+    <div class="controles">
+      <input id="busca" type="search" placeholder="🔍 Buscar livro pelo título" aria-label="Buscar livro pelo título">
+      <button id="btn-estante" class="botao-estante">📚 Ver estante</button>
+    </div>
+
+    <div id="estante" hidden></div>
+    <p id="vazio" class="vazio" hidden></p>
+  </main>
+
+  <div id="modal-form" class="sobreposicao" hidden>
+    <form id="form-livro" class="ficha">
+      <h2>Novo livro</h2>
+
       <label class="botao-foto">📷 Foto da capa
         <input type="file" id="foto-capa" accept="image/*" capture="environment" hidden>
       </label>
       <img id="previa-capa" class="previa" alt="Prévia da capa" hidden>
 
       <input id="titulo" placeholder="Digite o título do livro" required>
+      <p id="aviso" class="aviso" hidden>⚠️ Este livro já está na sua estante.</p>
 
       <label class="botao-foto">📷 Foto da sinopse
         <input type="file" id="foto-sinopse" accept="image/*" capture="environment" hidden>
       </label>
       <p id="mensagem"></p>
       <textarea id="sinopse" rows="6" placeholder="A sinopse aparece aqui"></textarea>
+      <p class="dica">Dica: no iPhone, toque e segure no campo acima, escolha “Digitalizar texto” e aponte a câmera para a sinopse. A leitura fica bem mais precisa.</p>
 
       <textarea id="descricao" rows="3" placeholder="Minha descrição do livro"></textarea>
 
+      <div class="duas-colunas">
+        <input type="number" id="paginas" min="1" inputmode="numeric" placeholder="Total de páginas" aria-label="Total de páginas">
+        <input type="number" id="paginas-lidas" min="0" inputmode="numeric" placeholder="Páginas lidas" aria-label="Páginas lidas">
+      </div>
+
       <p>Sua nota:</p>
       <div id="estrelas-form" class="estrelas"></div>
-      <button type="submit">Salvar livro</button>
-    </form>
 
-    <div id="estante" hidden></div>
-    <section id="detalhe" hidden></section>
-  </main>
+      <div class="acoes">
+        <button type="button" id="btn-cancelar" class="fechar">Cancelar</button>
+        <button type="submit">Salvar livro</button>
+      </div>
+    </form>
+  </div>
+
+  <section id="detalhe" class="sobreposicao" hidden></section>
 
   <button id="btn-adicionar" class="flutuante" aria-label="Adicionar livro">+</button>
 

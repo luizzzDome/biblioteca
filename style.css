@@ -15,26 +15,48 @@
 
 body {
   margin: 0;
-  padding: 24px 16px;
   background: var(--cor-fundo);
   color: var(--cor-texto);
   font-family: var(--fonte);
   font-size: 1rem;
 }
 
+body.sem-rolagem {
+  overflow: hidden;
+}
+
+/* Cabeçalho */
+.topo {
+  background: var(--cor-destaque);
+  color: #fff8ee;
+  padding: 22px 16px 20px;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 4px 16px rgba(75, 52, 38, 0.25);
+}
+
+.topo-conteudo {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.topo p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
 main {
   max-width: 640px;
   margin: 0 auto;
-  padding-bottom: 100px;
+  padding: 20px 16px 110px;
 }
 
-h1 {
-  margin-top: 0;
-  text-align: center;
-  font-size: 2rem;
-  color: var(--cor-destaque);
-}
-
+/* Botões e campos */
 button {
   background: var(--cor-destaque);
   color: white;
@@ -46,28 +68,253 @@ button {
   cursor: pointer;
 }
 
-.botao-estante {
+button:hover {
+  filter: brightness(1.08);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cor-estrela);
+  outline-offset: 2px;
+}
+
+input,
+textarea {
   width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background: white;
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 1rem;
 }
 
-form,
-#detalhe {
-  background: var(--cor-card);
+.controles {
+  display: grid;
+  gap: 10px;
+}
+
+/* Cartões do topo (mês e lendo agora) */
+.cartao {
+  margin-bottom: 16px;
   padding: 16px;
-  border-radius: 20px;
-  margin-top: 20px;
-  box-shadow: 0 4px 20px rgba(75, 52, 38, 0.12);
+  background: var(--cor-card);
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(75, 52, 38, 0.1);
 }
 
-form {
+.cartao[hidden] {
+  display: none;
+}
+
+.cartao h2 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  text-transform: capitalize;
+}
+
+.linha {
+  display: flex;
+  gap: 8px;
+}
+
+.linha input {
+  flex: 1;
+  min-width: 0;
+}
+
+.parabens {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6e3b4;
+  color: #5a3a12;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.4;
+  animation: entrar 0.5s ease;
+}
+
+.parabens[hidden] {
+  display: none;
+}
+
+.item-lendo {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  background: none;
+  color: var(--cor-texto);
+  border-top: 1px solid var(--cor-borda);
+  border-radius: 0;
+  text-align: left;
+}
+
+.item-lendo:first-child {
+  border-top: none;
+}
+
+.item-lendo > * {
+  display: block;
+}
+
+.item-lendo small {
+  color: #7a6554;
+}
+
+/* Barra de progresso */
+.barra {
+  height: 10px;
+  margin: 8px 0;
+  overflow: hidden;
+  background: var(--cor-borda);
+  border-radius: 999px;
+}
+
+.barra-cheia {
+  height: 100%;
+  background: var(--cor-destaque);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* Estante */
+#estante {
+  margin-top: 24px;
+}
+
+#estante[hidden] {
+  display: none;
+}
+
+.prateleira {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 70px;
+  margin-bottom: 20px;
+  padding: 12px 12px 0;
+  border-bottom: 12px solid var(--cor-madeira);
+  box-shadow: 0 8px 8px -8px rgba(75, 52, 38, 0.6);
+}
+
+.lombada {
+  width: 44px;
+  padding: 8px 4px;
+  writing-mode: vertical-rl;
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.lombada.saindo {
+  transform: translateY(-36px) scale(1.08);
+  opacity: 0.2;
+}
+
+.vazio {
+  margin-top: 32px;
+  text-align: center;
+  color: #7a6554;
+  line-height: 1.5;
+}
+
+.vazio[hidden] {
+  display: none;
+}
+
+/* Janelas (formulário e ficha do livro) */
+.sobreposicao {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(45, 30, 20, 0.55);
+}
+
+.sobreposicao[hidden] {
+  display: none;
+}
+
+.ficha {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--cor-card);
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ficha.animar {
+  animation: entrar 0.4s ease;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ficha h2 {
+  margin: 0 0 4px;
+}
+
+.ficha h3 {
+  margin: 18px 0 4px;
+  font-size: 1rem;
+  color: var(--cor-destaque);
+}
+
+.ficha p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.ficha .progresso-texto {
+  margin-top: 4px;
+}
+
+.ficha .dica {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #7a6554;
+}
+
+form.ficha {
   display: grid;
   gap: 12px;
 }
 
-form[hidden],
-#detalhe[hidden],
-#estante[hidden] {
-  display: none;
+.duas-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.progresso-linha {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.progresso-linha input {
+  flex: 1;
+  min-width: 0;
 }
 
 label {
@@ -90,72 +337,16 @@ label {
   border-radius: 6px;
 }
 
-input,
-textarea,
-select {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--cor-borda);
-  border-radius: 8px;
-  background: white;
-  color: var(--cor-texto);
-  font-family: inherit;
-  font-size: 1rem;
+.aviso {
+  color: #a33b2a;
+  font-weight: bold;
 }
 
-.estrelas {
-  margin-top: 6px;
+.aviso[hidden] {
+  display: none;
 }
 
-.estrelas button {
-  background: none;
-  color: var(--cor-estrela);
-  padding: 0 2px;
-  font-size: 1.6rem;
-  border-radius: 0;
-}
-
-#estante {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 20px;
-  padding: 16px 16px 0;
-  border-bottom: 12px solid var(--cor-madeira);
-}
-
-.lombada {
-  width: 44px;
-  padding: 8px 4px;
-  writing-mode: vertical-rl;
-  color: var(--cor-texto);
-  font-size: 0.95rem;
-  border-radius: 4px 4px 0 0;
-  overflow: hidden;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-
-.lombada.saindo {
-  transform: translateY(-36px) scale(1.08);
-  opacity: 0.2;
-}
-
-#detalhe {
-  animation: entrar 0.4s ease;
-}
-
-@keyframes entrar {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
+/* Ficha do livro */
 .livro-topo {
   display: flex;
   gap: 14px;
@@ -177,30 +368,29 @@ select {
   font-size: 2rem;
 }
 
-#detalhe h2 {
-  margin: 0;
+.sinopse.recolhida {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-#detalhe h3 {
-  margin: 16px 0 4px;
-  font-size: 1rem;
+.ler-mais {
+  background: none;
   color: var(--cor-destaque);
-}
-
-#detalhe p {
-  margin: 0;
-  line-height: 1.5;
-  white-space: pre-wrap;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  text-decoration: underline;
 }
 
 .acoes {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .acoes button {
-  margin-top: 0;
+  flex: 1;
 }
 
 .fechar {
@@ -215,10 +405,60 @@ select {
   border: 1px solid #a33b2a;
 }
 
+/* Estrelas (com meia estrela) */
+.estrelas {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.estrela {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 2rem;
+}
+
+.estrela-base,
+.estrela-cheia > span {
+  display: block;
+  width: 34px;
+  line-height: 34px;
+  text-align: center;
+}
+
+.estrela-base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--cor-borda);
+}
+
+.estrela-cheia {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--cor-estrela);
+}
+
+.nota-numero {
+  margin-left: 8px;
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+/* Botão + flutuante */
 .flutuante {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
   width: 60px;
   height: 60px;
   padding: 0;
@@ -229,7 +469,9 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   .lombada,
-  #detalhe {
+  .barra-cheia,
+  .parabens,
+  .ficha.animar {
     transition: none;
     animation: none;
   }
