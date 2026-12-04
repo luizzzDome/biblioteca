@@ -1,6 +1,19 @@
+// Mostra qualquer erro na tela (ajuda a achar problemas no celular).
+// Quando tudo estiver funcionando, pode apagar este bloco.
+window.addEventListener("error", function (evento) {
+  alert("Erro no site: " + evento.message + " (linha " + evento.lineno + ")");
+});
+
 const CONFIANCA_MINIMA = 72;
 
-const botaoAdicionar = document.getElementById("btn-adicionar");
+function lerArmazenado(chave, padrao) {
+  try {
+    return JSON.parse(localStorage.getItem(chave)) || padrao;
+  } catch (erro) {
+    return padrao;
+  }
+}
+
 const botaoEstante = document.getElementById("btn-estante");
 const botaoCancelar = document.getElementById("btn-cancelar");
 const botaoMes = document.getElementById("btn-mes");
@@ -27,11 +40,25 @@ const campoPaginas = document.getElementById("paginas");
 const campoPaginasLidas = document.getElementById("paginas-lidas");
 const estrelasForm = document.getElementById("estrelas-form");
 
-let livros = JSON.parse(localStorage.getItem("livros")) || [];
-let leituraMes = JSON.parse(localStorage.getItem("leituraMes")) || {};
+let livros = lerArmazenado("livros", []);
+let leituraMes = lerArmazenado("leituraMes", {});
 let notaNova = 0;
 let capaNova = "";
 let ultimaLargura = 0;
+
+/* ---------- Botão + (ligado primeiro, antes de tudo) ---------- */
+
+function abrirForm() {
+  modalForm.hidden = false;
+  document.body.classList.add("sem-rolagem");
+}
+
+function fecharForm() {
+  modalForm.hidden = true;
+  document.body.classList.remove("sem-rolagem");
+}
+
+document.getElementById("btn-adicionar").addEventListener("click", abrirForm);
 
 /* ---------- Utilidades ---------- */
 
@@ -592,17 +619,6 @@ detalhe.addEventListener("click", function (evento) {
 
 /* ---------- Formulário de novo livro ---------- */
 
-function abrirForm() {
-  modalForm.hidden = false;
-  document.body.classList.add("sem-rolagem");
-}
-
-function fecharForm() {
-  modalForm.hidden = true;
-  document.body.classList.remove("sem-rolagem");
-}
-
-botaoAdicionar.addEventListener("click", abrirForm);
 botaoCancelar.addEventListener("click", fecharForm);
 
 campoTitulo.addEventListener("input", function () {
